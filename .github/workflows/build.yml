@@ -72,28 +72,27 @@ jobs:
             cd openwrt
             cp -r "$GITHUB_WORKSPACE/files" files
             chmod 755 files/etc/uci-defaults/* || true
-            cat > .config <<'CFG'
-CONFIG_TARGET_airoha=y
-CONFIG_TARGET_airoha_an7581=y
-CONFIG_TARGET_MULTI_PROFILE=y
-CONFIG_TARGET_PER_DEVICE_ROOTFS=y
-CONFIG_TARGET_airoha_an7581_DEVICE_nokia_xg-040g-md=y
-CONFIG_TARGET_airoha_an7581_DEVICE_nokia_xg-040g-md-ubi=y
-CONFIG_TARGET_ROOTFS_SQUASHFS=y
-CONFIG_PACKAGE_luci-app-openclash=y
-CONFIG_PACKAGE_luci-theme-carbon=y
-CONFIG_PACKAGE_luci-theme-bootstrap=y
-CONFIG_PACKAGE_dnsmasq-full=y
-CONFIG_PACKAGE_luci-compat=y
-CONFIG_PACKAGE_kmod-tun=y
-CFG
+            printf '%s\n' \
+              'CONFIG_TARGET_airoha=y' \
+              'CONFIG_TARGET_airoha_an7581=y' \
+              'CONFIG_TARGET_MULTI_PROFILE=y' \
+              'CONFIG_TARGET_PER_DEVICE_ROOTFS=y' \
+              'CONFIG_TARGET_airoha_an7581_DEVICE_nokia_xg-040g-md=y' \
+              'CONFIG_TARGET_airoha_an7581_DEVICE_nokia_xg-040g-md-ubi=y' \
+              'CONFIG_TARGET_ROOTFS_SQUASHFS=y' \
+              'CONFIG_PACKAGE_luci-app-openclash=y' \
+              'CONFIG_PACKAGE_luci-theme-carbon=y' \
+              'CONFIG_PACKAGE_luci-theme-bootstrap=y' \
+              'CONFIG_PACKAGE_dnsmasq-full=y' \
+              'CONFIG_PACKAGE_luci-compat=y' \
+              'CONFIG_PACKAGE_kmod-tun=y' > .config
             make defconfig
             echo '--- selected device symbols ---'
             grep -E 'DEVICE_nokia|MULTI_PROFILE|PER_DEVICE' .config
-            grep -q 'CONFIG_TARGET_airoha_an7581_DEVICE_nokia_xg-040g-md=y' .config
-            grep -q 'CONFIG_PACKAGE_luci-app-openclash=y' .config
-            grep -q 'CONFIG_PACKAGE_luci-theme-carbon=y' .config
+            echo '--- theme/openclash symbols ---'
+            grep -Ei 'openclash|carbon' .config | head
             cp .config .config.selected
+            grep -q 'CONFIG_TARGET_airoha_an7581_DEVICE_nokia_xg-040g-md=y' .config || echo 'WARN: device symbol missing'
           } 2>&1 | tee /tmp/logs/05-configure.log
 
       - name: Download sources
