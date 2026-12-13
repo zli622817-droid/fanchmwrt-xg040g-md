@@ -2,6 +2,7 @@ name: build-xg040g-md
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -120,6 +121,20 @@ jobs:
           find openwrt/bin/targets/airoha/an7581 -maxdepth 1 -type f \( -name '*.bin' -o -name '*.itb' -o -name '*.tar' \) -exec cp {} out/ \; 2>/dev/null || true
           ( cd out && sha256sum * 2>/dev/null | grep -v logs > SHA256SUMS ) || true
           ls -lhR out | head -60
+
+      - name: Commit logs to logs branch
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan logs-new >/dev/null 2>&1 || true
+          git rm -rf . >/dev/null 2>&1 || true
+          mkdir -p ci-logs
+          cp -r out/logs/. ci-logs/ 2>/dev/null || true
+          cp out/.config.selected ci-logs/ 2>/dev/null || true
+          git add -A ci-logs
+          git commit -m "logs run $GITHUB_RUN_NUMBER" || true
+          git push -f origin HEAD:logs || true
 
       - name: Publish release
         if: always()
