@@ -77,8 +77,8 @@ jobs:
               'CONFIG_TARGET_airoha_an7581=y' \
               'CONFIG_TARGET_MULTI_PROFILE=y' \
               'CONFIG_TARGET_PER_DEVICE_ROOTFS=y' \
-              'CONFIG_TARGET_airoha_an7581_DEVICE_nokia_xg-040g-md=y' \
-              'CONFIG_TARGET_airoha_an7581_DEVICE_nokia_xg-040g-md-ubi=y' \
+              'CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_nokia_xg-040g-md=y' \
+              'CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_nokia_xg-040g-md-ubi=y' \
               'CONFIG_TARGET_ROOTFS_SQUASHFS=y' \
               'CONFIG_PACKAGE_luci-app-openclash=y' \
               'CONFIG_PACKAGE_luci-theme-carbon=y' \
@@ -88,11 +88,11 @@ jobs:
               'CONFIG_PACKAGE_kmod-tun=y' > .config
             make defconfig
             echo '--- selected device symbols ---'
-            grep -E 'DEVICE_nokia|MULTI_PROFILE|PER_DEVICE' .config
+            grep -E 'TARGET_DEVICE_nokia|TARGET_DEVICE_airoha|MULTI_PROFILE|PER_DEVICE' .config
             echo '--- theme/openclash symbols ---'
             grep -Ei 'openclash|carbon' .config | head
             cp .config .config.selected
-            grep -q 'CONFIG_TARGET_airoha_an7581_DEVICE_nokia_xg-040g-md=y' .config || echo 'WARN: device symbol missing'
+            grep -q 'CONFIG_TARGET_DEVICE_airoha_an7581_DEVICE_nokia_xg-040g-md=y' .config || echo 'WARN: device symbol missing'
           } 2>&1 | tee /tmp/logs/05-configure.log
 
       - name: Download sources
